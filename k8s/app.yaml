@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sileo2-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sileo2-app
+  template:
+    metadata:
+      labels:
+        app: sileo2-app
+    spec:
+      containers:
+        - name: app
+          image: 11b_24_siyana_topuzova-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SILEO_DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: sileo2-config
+                  key: SILEO_DB_URL
+            - name: SILEO_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sileo2-secret
+                  key: SILEO_DB_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sileo2-app
+spec:
+  type: ClusterIP
+  selector:
+    app: sileo2-app
+  ports:
+    - port: 8080
+      targetPort: 8080

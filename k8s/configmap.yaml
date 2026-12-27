@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sileo2-config
+data:
+  POSTGRES_DB: sileo2
+  POSTGRES_USER: sileo_app
+  SILEO_DB_URL: jdbc:postgresql://sileo2-db:5432/sileo2
+
