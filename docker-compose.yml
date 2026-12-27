@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:18
+    container_name: sileo2-db
+    environment:
+      POSTGRES_DB: sileo2
+      POSTGRES_USER: sileo_app
+      POSTGRES_PASSWORD: ${SILEO_DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - sileo2_data:/var/lib/postgresql
+      - ./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - sileo-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sileo_app -d sileo2"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: sileo2-app
+    environment:
+      SILEO_DB_URL: jdbc:postgresql://db:5432/sileo2
+      SILEO_DB_PASSWORD: ${SILEO_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - sileo-network
+
+volumes:
+  sileo2_data:
+
+networks:
+  sileo-network:
+    driver: bridge
