@@ -1,29 +1,23 @@
 package bg.sileo;
 
-import bg.sileo.model.User;
-import bg.sileo.service.UserService;
-
+import java.sql.Connection;
 import java.sql.SQLException;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        UserService userService = new UserService();
+        System.out.println("Welcome to Sileo.2!");
+        System.out.println("Personal library and literary archive.");
 
-        try {
-            User user = userService.register(
-                    "testuser",
-                    "test@sileo.bg",
-                    "TestPassword123"
-            );
+        try (Connection connection = DatabaseConnection.getConnection()) {
 
-            System.out.println("Registration successful!");
-            System.out.println("User ID: " + user.getUserId());
-            System.out.println("Username: " + user.getUsername());
+            if (connection.isValid(2)) {
+                System.out.println("Database connection successful!");
+            }
 
-        } catch (SQLException | IllegalArgumentException e) {
-            System.out.println("Registration failed: " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Database connection failed: " + e.getMessage());
         }
     }
 }

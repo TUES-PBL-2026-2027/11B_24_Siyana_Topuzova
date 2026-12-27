@@ -42,4 +42,24 @@ public class UserService {
 
         return userDAO.createUser(user);
     }
+
+    public User login(String username, String password) throws SQLException {
+
+        if (username == null || username.trim().isEmpty()
+                || password == null || password.isEmpty()) {
+            return null;
+        }
+
+        User user = userDAO.findByUsername(username);
+
+        if (user == null) {
+            return null;
+        }
+
+        if (BCrypt.checkpw(password, user.getPasswordHash())) {
+            return user;
+        }
+
+        return null;
+    }
 }
