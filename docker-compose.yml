@@ -25,6 +25,13 @@ services:
     environment:
       SILEO_DB_URL: jdbc:postgresql://db:5432/sileo2
       SILEO_DB_PASSWORD: ${SILEO_DB_PASSWORD}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     depends_on:
       db:
         condition: service_healthy

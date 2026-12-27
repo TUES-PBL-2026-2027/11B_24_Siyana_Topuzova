@@ -2,6 +2,7 @@ package bg.sileo;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.io.IOException;
 
 public class Main {
 
@@ -18,6 +19,13 @@ public class Main {
 
         } catch (SQLException e) {
             System.out.println("Database connection failed: " + e.getMessage());
+            return;
+        }
+
+        try {
+            HealthServer.start();
+        } catch (IOException e) {
+            System.out.println("HTTP server failed to start: " + e.getMessage());
         }
     }
 }
